@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片显示测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .image-test {
+            border: 2px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .test-image {
+            max-width: 200px;
+            max-height: 200px;
+            border: 1px solid #ccc;
+            margin: 10px 0;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .log-output {
+            background: #000;
+            color: #0f0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+        .url-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🖼️ 图片显示测试</h1>
+    
+    <div class="test-container">
+        <h2>当前URL测试</h2>
+        <div id="currentUrl" class="url-display">正在获取当前URL...</div>
+        <button class="test-button" onclick="parseCurrentUrl()">解析当前URL</button>
+        <button class="test-button" onclick="testResultPage()">测试结果页面</button>
+    </div>
+
+    <div class="test-container">
+        <h2>图片显示测试</h2>
+        <div class="image-test">
+            <h3>测试图片1 - Base64小图</h3>
+            <img id="testImage1" class="test-image" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=" alt="测试图片1">
+            <div>状态: <span id="image1Status">加载中...</span></div>
+        </div>
+        
+        <div class="image-test">
+            <h3>测试图片2 - 动态创建</h3>
+            <div id="dynamicImageContainer">
+                <button class="test-button" onclick="createDynamicImage()">创建动态图片</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-container">
+        <h2>URL参数解析测试</h2>
+        <div id="urlParseResult" class="log-output">
+            <div>等待解析...</div>
+        </div>
+    </div>
+
+    <div class="test-container">
+        <h2>控制台日志</h2>
+        <div id="consoleLog" class="log-output">
+            <div>等待日志...</div>
+        </div>
+    </div>
+
+    <script>
+        let consoleMessages = [];
+
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logMessage = `[${timestamp}] ${message}`;
+            consoleMessages.push(logMessage);
+            updateConsoleLog();
+            console.log(logMessage);
+        }
+
+        function updateConsoleLog() {
+            const logElement = document.getElementById('consoleLog');
+            logElement.innerHTML = consoleMessages.map(msg => `<div>${msg}</div>`).join('');
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function parseCurrentUrl() {
+            const currentUrl = window.location.href;
+            const hash = window.location.hash;
+            
+            log('当前完整URL: ' + currentUrl);
+            log('当前hash: ' + hash);
+            
+            document.getElementById('currentUrl').textContent = currentUrl;
+            
+            // 解析hash中的查询参数
+            const queryStart = hash.indexOf('?');
+            if (queryStart !== -1) {
+                const queryString = hash.substring(queryStart + 1);
+                log('查询字符串: ' + queryString);
+                
+                const urlParams = new URLSearchParams(queryString);
+                const params = {};
+                for (let [key, value] of urlParams) {
+                    params[key] = value;
+                }
+                
+                log('解析的参数: ' + JSON.stringify(params, null, 2));
+                
+                if (params.results) {
+                    try {
+                        const decodedResults = decodeURIComponent(params.results);
+                        log('解码后的results长度: ' + decodedResults.length);
+                        log('解码后的results前200字符: ' + decodedResults.substring(0, 200));
+                        
+                        const parsedResults = JSON.parse(decodedResults);
+                        log('解析后的JSON: ' + JSON.stringify(parsedResults, null, 2));
+                        
+                        // 显示解析结果
+                        const resultElement = document.getElementById('urlParseResult');
+                        resultElement.innerHTML = `
+                            <div><strong>解析成功!</strong></div>
+                            <div>数据类型: ${typeof parsedResults}</div>
+                            <div>是否为数组: ${Array.isArray(parsedResults)}</div>
+                            <div>数组长度: ${parsedResults.length}</div>
+                            <div>第一项数据: ${JSON.stringify(parsedResults[0], null, 2)}</div>
+                        `;
+                        
+                        // 如果有图片数据，尝试显示
+                        if (parsedResults[0] && parsedResults[0].data) {
+                            createImageFromData(parsedResults[0].data);
+                        }
+                        
+                    } catch (error) {
+                        log('解析JSON失败: ' + error.message);
+                        const resultElement = document.getElementById('urlParseResult');
+                        resultElement.innerHTML = `<div style="color: red;">解析失败: ${error.message}</div>`;
+                    }
+                } else {
+                    log('没有找到results参数');
+                    const resultElement = document.getElementById('urlParseResult');
+                    resultElement.innerHTML = '<div style="color: orange;">没有找到results参数</div>';
+                }
+            } else {
+                log('URL中没有查询参数');
+                const resultElement = document.getElementById('urlParseResult');
+                resultElement.innerHTML = '<div style="color: orange;">URL中没有查询参数</div>';
+            }
+        }
+
+        function createImageFromData(imageData) {
+            log('尝试从数据创建图片: ' + imageData.substring(0, 50) + '...');
+            
+            const img = document.createElement('img');
+            img.className = 'test-image';
+            img.src = imageData;
+            img.alt = '从URL数据创建的图片';
+            
+            img.onload = function() {
+                log('图片加载成功: ' + this.naturalWidth + 'x' + this.naturalHeight);
+            };
+            
+            img.onerror = function() {
+                log('图片加载失败');
+            };
+            
+            const container = document.getElementById('dynamicImageContainer');
+            container.appendChild(img);
+        }
+
+        function createDynamicImage() {
+            const testImageData = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=";
+            createImageFromData(testImageData);
+        }
+
+        function testResultPage() {
+            const testData = [{
+                index: 0,
+                original: { name: "测试图片.jpg" },
+                success: true,
+                data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                message: "图片处理成功！水印已去除。"
+            }];
+            
+            const encodedData = encodeURIComponent(JSON.stringify(testData));
+            const url = `http://localhost:8080/#/result?results=${encodedData}`;
+            
+            log('打开结果页面: ' + url);
+            window.open(url, '_blank');
+        }
+
+        // 检查图片加载状态
+        document.getElementById('testImage1').onload = function() {
+            document.getElementById('image1Status').textContent = '加载成功';
+            log('测试图片1加载成功');
+        };
+
+        document.getElementById('testImage1').onerror = function() {
+            document.getElementById('image1Status').textContent = '加载失败';
+            log('测试图片1加载失败');
+        };
+
+        // 页面加载完成后自动解析URL
+        window.addEventListener('load', () => {
+            log('页面加载完成');
+            parseCurrentUrl();
+        });
+    </script>
+</body>
+</html>

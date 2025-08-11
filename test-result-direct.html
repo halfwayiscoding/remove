@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>测试结果页面</title>
+</head>
+<body>
+    <h1>测试结果页面数据传递</h1>
+    
+    <h2>测试链接：</h2>
+    
+    <h3>1. 简单测试数据</h3>
+    <a href="http://localhost:8080/#/result?results=%5B%7B%22index%22%3A0%2C%22original%22%3A%7B%22name%22%3A%22test.jpg%22%2C%22width%22%3A100%2C%22height%22%3A100%7D%2C%22success%22%3Atrue%2C%22data%22%3A%22data%3Aimage%2Fjpeg%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8%2F5%2BhHgAHggJ%2FAP%2BrDTEAAAAASUVORK5CYII%3D%22%2C%22message%22%3A%22%E5%A4%84%E7%90%86%E6%88%90%E5%8A%9F%22%7D%5D" target="_blank">
+        测试简单数据
+    </a>
+    
+    <h3>2. 包含中文的测试数据</h3>
+    <a href="http://localhost:8080/#/result?results=%5B%7B%22index%22%3A0%2C%22original%22%3A%7B%22name%22%3A%22%E6%B5%8B%E8%AF%95%E5%9B%BE%E7%89%87.jpg%22%2C%22width%22%3A200%2C%22height%22%3A200%7D%2C%22success%22%3Atrue%2C%22data%22%3A%22data%3Aimage%2Fjpeg%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8%2F5%2BhHgAHggJ%2FAP%2BrDTEAAAAASUVORK5CYII%3D%22%2C%22message%22%3A%22%E5%A4%84%E7%90%86%E6%88%90%E5%8A%9F%22%7D%5D" target="_blank">
+        测试中文数据
+    </a>
+    
+    <h3>3. 多张图片测试</h3>
+    <a href="http://localhost:8080/#/result?results=%5B%7B%22index%22%3A0%2C%22original%22%3A%7B%22name%22%3A%22test1.jpg%22%2C%22width%22%3A100%2C%22height%22%3A100%7D%2C%22success%22%3Atrue%2C%22data%22%3A%22data%3Aimage%2Fjpeg%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8%2F5%2BhHgAHggJ%2FAP%2BrDTEAAAAASUVORK5CYII%3D%22%2C%22message%22%3A%22%E5%A4%84%E7%90%86%E6%88%90%E5%8A%9F%22%7D%2C%7B%22index%22%3A1%2C%22original%22%3A%7B%22name%22%3A%22test2.jpg%22%2C%22width%22%3A150%2C%22height%22%3A150%7D%2C%22success%22%3Afalse%2C%22message%22%3A%22%E5%A4%84%E7%90%86%E5%A4%B1%E8%B4%A5%22%7D%5D" target="_blank">
+        测试多张图片（成功+失败）
+    </a>
+    
+    <h2>解码测试：</h2>
+    <script>
+        // 测试数据解码
+        const testData = '[{"index":0,"original":{"name":"test.jpg","width":100,"height":100},"success":true,"data":"data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/AP+rDTEAAAAASUVORK5CYII=","message":"处理成功"}]';
+        const encoded = encodeURIComponent(testData);
+        console.log('原始数据:', testData);
+        console.log('编码后:', encoded);
+        console.log('解码后:', decodeURIComponent(encoded));
+        
+        document.write('<p>原始数据: ' + testData + '</p>');
+        document.write('<p>编码后: ' + encoded + '</p>');
+        document.write('<p>解码后: ' + decodeURIComponent(encoded) + '</p>');
+    </script>
+</body>
+</html>

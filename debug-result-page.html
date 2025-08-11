@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>结果页面调试</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .debug-section {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .debug-title {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        
+        .debug-content {
+            font-family: monospace;
+            font-size: 12px;
+            background: white;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 10px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .test-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        
+        .test-btn:hover {
+            background: #0056b3;
+        }
+        
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        
+        .success {
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">🔍 结果页面数据调试</div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">总图片</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="successCount">0</div>
+                <div class="stat-label">成功</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="failCount">0</div>
+                <div class="stat-label">失败</div>
+            </div>
+        </div>
+        
+        <div class="debug-section">
+            <div class="debug-title">1. URL 参数检查</div>
+            <div class="debug-content" id="urlParams"></div>
+        </div>
+        
+        <div class="debug-section">
+            <div class="debug-title">2. 原始 results 参数</div>
+            <div class="debug-content" id="rawResults"></div>
+        </div>
+        
+        <div class="debug-section">
+            <div class="debug-title">3. 解码后的数据</div>
+            <div class="debug-content" id="decodedData"></div>
+        </div>
+        
+        <div class="debug-section">
+            <div class="debug-title">4. 解析后的 JSON</div>
+            <div class="debug-content" id="parsedJson"></div>
+        </div>
+        
+        <div class="debug-section">
+            <div class="debug-title">5. 数据结构分析</div>
+            <div class="debug-content" id="dataAnalysis"></div>
+        </div>
+        
+        <div id="errorLog"></div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="test-btn" onclick="generateTestUrl()">生成测试URL</button>
+            <button class="test-btn" onclick="testWithCurrentUrl()">测试当前URL</button>
+            <button class="test-btn" onclick="clearDebug()">清除调试信息</button>
+        </div>
+        
+        <div class="debug-section" id="testUrlSection" style="display: none;">
+            <div class="debug-title">测试URL</div>
+            <div class="debug-content" id="testUrl"></div>
+            <button class="test-btn" onclick="openTestUrl()">打开测试URL</button>
+        </div>
+    </div>
+
+    <script>
+        let debugResults = [];
+        
+        function logError(message) {
+            const errorLog = document.getElementById('errorLog');
+            errorLog.innerHTML += `<div class="error">❌ ${message}</div>`;
+        }
+        
+        function logSuccess(message) {
+            const errorLog = document.getElementById('errorLog');
+            errorLog.innerHTML += `<div class="success">✅ ${message}</div>`;
+        }
+        
+        function updateStats(results) {
+            const totalCount = results.length;
+            const successCount = results.filter(r => r.success).length;
+            const failCount = results.filter(r => !r.success).length;
+            
+            document.getElementById('totalCount').textContent = totalCount;
+            document.getElementById('successCount').textContent = successCount;
+            document.getElementById('failCount').textContent = failCount;
+            
+            return { totalCount, successCount, failCount };
+        }
+        
+        function analyzeDataStructure(results) {
+            if (!Array.isArray(results)) {
+                return `❌ 数据不是数组类型: ${typeof results}`;
+            }
+            
+            if (results.length === 0) {
+                return `❌ 数组为空`;
+            }
+            
+            let analysis = `✅ 数组长度: ${results.length}\n\n`;
+            
+            results.forEach((item, index) => {
+                analysis += `项目 ${index}:\n`;
+                analysis += `  - success: ${item.success} (${typeof item.success})\n`;
+                analysis += `  - data: ${item.data ? '存在' : '不存在'}\n`;
+                analysis += `  - processedImage: ${item.processedImage ? '存在' : '不存在'}\n`;
+                analysis += `  - message: ${item.message || '无'}\n`;
+                analysis += `  - 所有字段: ${Object.keys(item).join(', ')}\n\n`;
+            });
+            
+            return analysis;
+        }
+        
+        function parseUrlParams() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const hash = window.location.hash;
+                
+                // 显示URL参数
+                document.getElementById('urlParams').textContent = 
+                    `完整URL: ${window.location.href}\n` +
+                    `Hash: ${hash}\n` +
+                    `Search: ${window.location.search}\n` +
+                    `URLSearchParams: ${urlParams.toString()}`;
+                
+                // 尝试从hash中解析参数（Vue Router风格）
+                let resultsParam = null;
+                
+                if (hash.includes('?')) {
+                    const hashParams = new URLSearchParams(hash.split('?')[1]);
+                    resultsParam = hashParams.get('results');
+                } else {
+                    resultsParam = urlParams.get('results');
+                }
+                
+                document.getElementById('rawResults').textContent = resultsParam || '未找到 results 参数';
+                
+                if (!resultsParam) {
+                    logError('URL中没有找到 results 参数');
+                    return null;
+                }
+                
+                // 解码
+                let decodedData;
+                try {
+                    decodedData = decodeURIComponent(resultsParam);
+                    document.getElementById('decodedData').textContent = decodedData;
+                    logSuccess('URL参数解码成功');
+                } catch (error) {
+                    logError(`URL参数解码失败: ${error.message}`);
+                    return null;
+                }
+                
+                // 解析JSON
+                let parsedData;
+                try {
+                    parsedData = JSON.parse(decodedData);
+                    document.getElementById('parsedJson').textContent = JSON.stringify(parsedData, null, 2);
+                    logSuccess('JSON解析成功');
+                } catch (error) {
+                    logError(`JSON解析失败: ${error.message}`);
+                    return null;
+                }
+                
+                // 分析数据结构
+                const analysis = analyzeDataStructure(parsedData);
+                document.getElementById('dataAnalysis').textContent = analysis;
+                
+                // 更新统计
+                const stats = updateStats(parsedData);
+                logSuccess(`数据解析完成: ${stats.totalCount}总, ${stats.successCount}成功, ${stats.failCount}失败`);
+                
+                debugResults = parsedData;
+                return parsedData;
+                
+            } catch (error) {
+                logError(`解析过程出错: ${error.message}`);
+                return null;
+            }
+        }
+        
+        function generateTestUrl() {
+            const testData = [
+                {
+                    index: 0,
+                    original: {
+                        src: 'data:image/jpeg;base64,/9j/test1',
+                        width: 800,
+                        height: 600,
+                        sizeText: '120KB'
+                    },
+                    success: true,
+                    data: 'data:image/jpeg;base64,/9j/processed1',
+                    processedImage: 'data:image/jpeg;base64,/9j/processed1',
+                    message: '处理成功',
+                    width: 800,
+                    height: 600,
+                    algorithm: 'smart',
+                    processingTime: 1500
+                },
+                {
+                    index: 1,
+                    original: {
+                        src: 'data:image/jpeg;base64,/9j/test2',
+                        width: 1024,
+                        height: 768,
+                        sizeText: '200KB'
+                    },
+                    success: true,
+                    data: 'data:image/jpeg;base64,/9j/processed2',
+                    processedImage: 'data:image/jpeg;base64,/9j/processed2',
+                    message: '处理成功',
+                    width: 1024,
+                    height: 768,
+                    algorithm: 'smart',
+                    processingTime: 2000
+                }
+            ];
+            
+            const resultsParam = encodeURIComponent(JSON.stringify(testData));
+            const testUrl = `${window.location.origin}${window.location.pathname}?results=${resultsParam}`;
+            
+            document.getElementById('testUrl').textContent = testUrl;
+            document.getElementById('testUrlSection').style.display = 'block';
+            
+            logSuccess('测试URL已生成');
+        }
+        
+        function openTestUrl() {
+            const testUrl = document.getElementById('testUrl').textContent;
+            if (testUrl) {
+                window.open(testUrl, '_blank');
+            }
+        }
+        
+        function testWithCurrentUrl() {
+            clearDebug();
+            parseUrlParams();
+        }
+        
+        function clearDebug() {
+            document.getElementById('errorLog').innerHTML = '';
+            document.getElementById('urlParams').textContent = '';
+            document.getElementById('rawResults').textContent = '';
+            document.getElementById('decodedData').textContent = '';
+            document.getElementById('parsedJson').textContent = '';
+            document.getElementById('dataAnalysis').textContent = '';
+            document.getElementById('totalCount').textContent = '0';
+            document.getElementById('successCount').textContent = '0';
+            document.getElementById('failCount').textContent = '0';
+        }
+        
+        // 页面加载时自动解析
+        window.onload = function() {
+            parseUrlParams();
+        };
+    </script>
+</body>
+</html>

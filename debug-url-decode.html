@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL解码调试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .code {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+        img {
+            max-width: 200px;
+            border: 1px solid #ccc;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>URL参数解码调试</h1>
+    
+    <div class="section">
+        <h2>1. 当前URL</h2>
+        <div class="code" id="currentUrl"></div>
+    </div>
+    
+    <div class="section">
+        <h2>2. URL参数</h2>
+        <div class="code" id="urlParams"></div>
+    </div>
+    
+    <div class="section">
+        <h2>3. results参数（编码）</h2>
+        <div class="code" id="encodedResults"></div>
+    </div>
+    
+    <div class="section">
+        <h2>4. results参数（解码）</h2>
+        <div class="code" id="decodedResults"></div>
+    </div>
+    
+    <div class="section">
+        <h2>5. JSON解析结果</h2>
+        <div class="code" id="jsonResults"></div>
+    </div>
+    
+    <div class="section">
+        <h2>6. 图片预览</h2>
+        <div id="imagePreview"></div>
+    </div>
+    
+    <div class="section">
+        <h2>7. 测试链接</h2>
+        <div>
+            <a href="#" id="testLink1">测试链接1：简单数据</a><br>
+            <a href="#" id="testLink2">测试链接2：包含中文</a><br>
+            <a href="#" id="testLink3">测试链接3：当前问题数据</a>
+        </div>
+    </div>
+
+    <script>
+        function updateDebugInfo() {
+            // 1. 当前URL
+            document.getElementById('currentUrl').textContent = window.location.href;
+            
+            // 2. URL参数
+            const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+            const paramsObj = {};
+            for (let [key, value] of urlParams) {
+                paramsObj[key] = value;
+            }
+            document.getElementById('urlParams').textContent = JSON.stringify(paramsObj, null, 2);
+            
+            // 3. results参数（编码）
+            const encodedResults = urlParams.get('results') || '';
+            document.getElementById('encodedResults').textContent = encodedResults;
+            
+            try {
+                // 4. results参数（解码）
+                const decodedResults = decodeURIComponent(encodedResults);
+                document.getElementById('decodedResults').textContent = decodedResults;
+                
+                // 5. JSON解析结果
+                const jsonResults = JSON.parse(decodedResults);
+                document.getElementById('jsonResults').innerHTML = 
+                    '<span class="success">解析成功:</span>\n' + JSON.stringify(jsonResults, null, 2);
+                
+                // 6. 图片预览
+                const imagePreview = document.getElementById('imagePreview');
+                imagePreview.innerHTML = '';
+                
+                if (Array.isArray(jsonResults)) {
+                    jsonResults.forEach((result, index) => {
+                        const div = document.createElement('div');
+                        div.innerHTML = `
+                            <h4>图片 ${index + 1}</h4>
+                            <p>成功: ${result.success}</p>
+                            <p>消息: ${result.message || '无'}</p>
+                        `;
+                        
+                        if (result.data) {
+                            const img = document.createElement('img');
+                            img.src = result.data;
+                            img.alt = `处理后图片 ${index + 1}`;
+                            div.appendChild(img);
+                        }
+                        
+                        if (result.original && result.original.src) {
+                            const img = document.createElement('img');
+                            img.src = result.original.src;
+                            img.alt = `原图 ${index + 1}`;
+                            div.appendChild(img);
+                        }
+                        
+                        imagePreview.appendChild(div);
+                    });
+                }
+                
+            } catch (error) {
+                document.getElementById('decodedResults').innerHTML = 
+                    '<span class="error">解码失败: ' + error.message + '</span>';
+                document.getElementById('jsonResults').innerHTML = 
+                    '<span class="error">JSON解析失败: ' + error.message + '</span>';
+            }
+        }
+        
+        // 设置测试链接
+        function setupTestLinks() {
+            const baseUrl = window.location.origin + window.location.pathname + '#/result?results=';
+            
+            // 测试数据1：简单数据
+            const testData1 = [{
+                index: 0,
+                success: true,
+                data: "data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/AP+rDTEAAAAASUVORK5CYII=",
+                message: "Success"
+            }];
+            
+            // 测试数据2：包含中文
+            const testData2 = [{
+                index: 0,
+                success: true,
+                data: "data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/AP+rDTEAAAAASUVORK5CYII=",
+                message: "处理成功"
+            }];
+            
+            // 测试数据3：当前问题数据
+            const testData3 = [{
+                index: 0,
+                original: {
+                    name: "test.jpg"
+                },
+                success: true,
+                data: "data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/AP+rDTEAAAAASUVORK5CYII=",
+                message: "处理成功"
+            }];
+            
+            document.getElementById('testLink1').href = baseUrl + encodeURIComponent(JSON.stringify(testData1));
+            document.getElementById('testLink2').href = baseUrl + encodeURIComponent(JSON.stringify(testData2));
+            document.getElementById('testLink3').href = baseUrl + encodeURIComponent(JSON.stringify(testData3));
+        }
+        
+        // 页面加载时执行
+        window.addEventListener('load', function() {
+            updateDebugInfo();
+            setupTestLinks();
+        });
+        
+        // 监听hash变化
+        window.addEventListener('hashchange', updateDebugInfo);
+    </script>
+</body>
+</html>

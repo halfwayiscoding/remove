@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>结果页面修复测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        .test-link {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .test-link:hover {
+            background: #0056b3;
+        }
+        .description {
+            margin: 10px 0;
+            color: #666;
+        }
+        .success {
+            color: #28a745;
+        }
+        .error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <h1>结果页面修复测试</h1>
+    
+    <div class="test-section">
+        <h2>测试1：基本功能测试</h2>
+        <div class="description">测试基本的图片显示和按钮响应功能</div>
+        <a href="#" id="test1" class="test-link">测试基本功能</a>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试2：中文字符测试</h2>
+        <div class="description">测试中文字符的编码和解码是否正常</div>
+        <a href="#" id="test2" class="test-link">测试中文字符</a>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试3：多图片测试</h2>
+        <div class="description">测试多张图片的处理结果显示</div>
+        <a href="#" id="test3" class="test-link">测试多图片</a>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试4：错误处理测试</h2>
+        <div class="description">测试处理失败的情况</div>
+        <a href="#" id="test4" class="test-link">测试错误处理</a>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试5：混合结果测试</h2>
+        <div class="description">测试成功和失败混合的情况</div>
+        <a href="#" id="test5" class="test-link">测试混合结果</a>
+    </div>
+    
+    <div class="test-section">
+        <h2>预期结果</h2>
+        <ul>
+            <li class="success">✅ 页面能正常显示统计信息（总数、成功数、失败数）</li>
+            <li class="success">✅ 图片能正常显示（原图和处理后图片）</li>
+            <li class="success">✅ 中文字符显示正常，无乱码</li>
+            <li class="success">✅ 所有按钮能正常响应点击</li>
+            <li class="success">✅ 下载功能在H5环境下正常工作</li>
+            <li class="success">✅ 调试信息显示正常</li>
+        </ul>
+    </div>
+
+    <script>
+        // 生成测试数据
+        function generateTestData() {
+            const baseUrl = window.location.origin + window.location.pathname.replace('test-result-fix.html', '') + '#/result?results=';
+            
+            // 测试数据1：基本功能
+            const testData1 = [{
+                index: 0,
+                original: { name: "test.jpg" },
+                success: true,
+                data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                message: "处理成功"
+            }];
+            
+            // 测试数据2：中文字符
+            const testData2 = [{
+                index: 0,
+                original: { name: "测试图片.jpg" },
+                success: true,
+                data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                message: "图片处理成功！水印已去除。"
+            }];
+            
+            // 测试数据3：多图片
+            const testData3 = [
+                {
+                    index: 0,
+                    original: { name: "image1.jpg" },
+                    success: true,
+                    data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                    message: "第一张图片处理成功"
+                },
+                {
+                    index: 1,
+                    original: { name: "image2.jpg" },
+                    success: true,
+                    data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                    message: "第二张图片处理成功"
+                },
+                {
+                    index: 2,
+                    original: { name: "image3.jpg" },
+                    success: true,
+                    data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                    message: "第三张图片处理成功"
+                }
+            ];
+            
+            // 测试数据4：错误处理
+            const testData4 = [{
+                index: 0,
+                original: { name: "error.jpg" },
+                success: false,
+                message: "处理失败：图片格式不支持"
+            }];
+            
+            // 测试数据5：混合结果
+            const testData5 = [
+                {
+                    index: 0,
+                    original: { name: "success1.jpg" },
+                    success: true,
+                    data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                    message: "处理成功"
+                },
+                {
+                    index: 1,
+                    original: { name: "failed.jpg" },
+                    success: false,
+                    message: "处理失败：网络错误"
+                },
+                {
+                    index: 2,
+                    original: { name: "success2.jpg" },
+                    success: true,
+                    data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                    message: "处理成功"
+                }
+            ];
+            
+            // 设置链接
+            document.getElementById('test1').href = baseUrl + encodeURIComponent(JSON.stringify(testData1));
+            document.getElementById('test2').href = baseUrl + encodeURIComponent(JSON.stringify(testData2));
+            document.getElementById('test3').href = baseUrl + encodeURIComponent(JSON.stringify(testData3));
+            document.getElementById('test4').href = baseUrl + encodeURIComponent(JSON.stringify(testData4));
+            document.getElementById('test5').href = baseUrl + encodeURIComponent(JSON.stringify(testData5));
+        }
+        
+        // 页面加载时生成测试链接
+        window.addEventListener('load', generateTestData);
+    </script>
+</body>
+</html>

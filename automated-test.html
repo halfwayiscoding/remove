@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>结果页面自动化测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .test-pass {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .test-fail {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .test-running {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .test-results {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .screenshot {
+            max-width: 300px;
+            border: 1px solid #ddd;
+            margin: 10px 0;
+        }
+        .log-output {
+            background: #000;
+            color: #0f0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 结果页面自动化测试</h1>
+    
+    <div class="test-container">
+        <h2>测试控制面板</h2>
+        <button class="test-button" onclick="runFullTest()">🚀 运行完整测试</button>
+        <button class="test-button" onclick="testImageDisplay()">🖼️ 测试图片显示</button>
+        <button class="test-button" onclick="testDownloadFunction()">⬇️ 测试下载功能</button>
+        <button class="test-button" onclick="testChineseCharacters()">🈶 测试中文字符</button>
+        <button class="test-button" onclick="clearResults()">🗑️ 清空结果</button>
+    </div>
+
+    <div class="test-container">
+        <h2>测试状态</h2>
+        <div id="testStatus" class="test-status test-running">准备开始测试...</div>
+    </div>
+
+    <div class="test-container">
+        <h2>测试结果</h2>
+        <div id="testResults" class="test-results">
+            <p>等待测试开始...</p>
+        </div>
+    </div>
+
+    <div class="test-container">
+        <h2>控制台日志</h2>
+        <div id="consoleLog" class="log-output">
+            <div>等待测试日志...</div>
+        </div>
+    </div>
+
+    <script>
+        let testWindow = null;
+        let testResults = [];
+        let consoleMessages = [];
+
+        // 测试数据
+        const testData = {
+            singleImage: [{
+                index: 0,
+                original: { name: "测试图片.jpg" },
+                success: true,
+                data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                message: "图片处理成功！水印已去除。"
+            }],
+            multipleImages: [
+                {
+                    index: 0,
+                    original: { name: "图片1.jpg" },
+                    success: true,
+                    data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                    message: "第一张图片处理成功"
+                },
+                {
+                    index: 1,
+                    original: { name: "图片2.png" },
+                    success: true,
+                    data: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=",
+                    message: "第二张图片处理成功"
+                }
+            ]
+        };
+
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logMessage = `[${timestamp}] ${message}`;
+            consoleMessages.push(logMessage);
+            updateConsoleLog();
+            console.log(logMessage);
+        }
+
+        function updateConsoleLog() {
+            const logElement = document.getElementById('consoleLog');
+            logElement.innerHTML = consoleMessages.map(msg => `<div>${msg}</div>`).join('');
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function updateTestStatus(message, type = 'running') {
+            const statusElement = document.getElementById('testStatus');
+            statusElement.textContent = message;
+            statusElement.className = `test-status test-${type}`;
+        }
+
+        function updateTestResults() {
+            const resultsElement = document.getElementById('testResults');
+            if (testResults.length === 0) {
+                resultsElement.innerHTML = '<p>暂无测试结果</p>';
+                return;
+            }
+
+            const html = testResults.map(result => `
+                <div class="test-status ${result.passed ? 'test-pass' : 'test-fail'}">
+                    <strong>${result.name}</strong>: ${result.message}
+                    ${result.details ? `<br><small>${result.details}</small>` : ''}
+                </div>
+            `).join('');
+            
+            resultsElement.innerHTML = html;
+        }
+
+        function addTestResult(name, passed, message, details = '') {
+            testResults.push({ name, passed, message, details });
+            updateTestResults();
+            log(`测试 "${name}": ${passed ? '通过' : '失败'} - ${message}`);
+        }
+
+        function openTestPage(data, testName) {
+            return new Promise((resolve, reject) => {
+                try {
+                    const encodedData = encodeURIComponent(JSON.stringify(data));
+                    const url = `http://localhost:8080/#/result?results=${encodedData}`;
+                    
+                    log(`正在打开测试页面: ${testName}`);
+                    log(`URL长度: ${url.length} 字符`);
+                    
+                    if (testWindow && !testWindow.closed) {
+                        testWindow.close();
+                    }
+                    
+                    testWindow = window.open(url, 'testWindow', 'width=1200,height=800');
+                    
+                    if (!testWindow) {
+                        reject(new Error('无法打开测试窗口，可能被弹窗拦截器阻止'));
+                        return;
+                    }
+
+                    // 等待页面加载
+                    setTimeout(() => {
+                        if (testWindow.closed) {
+                            reject(new Error('测试窗口被意外关闭'));
+                        } else {
+                            resolve(testWindow);
+                        }
+                    }, 3000);
+                    
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        async function checkImageDisplay(testWindow) {
+            return new Promise((resolve) => {
+                try {
+                    // 检查图片元素是否存在且可见
+                    const checkImages = () => {
+                        try {
+                            const doc = testWindow.document;
+                            const images = doc.querySelectorAll('img');
+                            const imageContainers = doc.querySelectorAll('.image-container, .result-image');
+                            
+                            log(`发现 ${images.length} 个图片元素`);
+                            log(`发现 ${imageContainers.length} 个图片容器`);
+                            
+                            let visibleImages = 0;
+                            let loadedImages = 0;
+                            
+                            images.forEach((img, index) => {
+                                const rect = img.getBoundingClientRect();
+                                const isVisible = rect.width > 0 && rect.height > 0;
+                                const isLoaded = img.complete && img.naturalHeight !== 0;
+                                
+                                log(`图片 ${index + 1}: 可见=${isVisible}, 已加载=${isLoaded}, src=${img.src.substring(0, 50)}...`);
+                                
+                                if (isVisible) visibleImages++;
+                                if (isLoaded) loadedImages++;
+                            });
+                            
+                            const success = visibleImages > 0 && loadedImages > 0;
+                            resolve({
+                                success,
+                                details: `可见图片: ${visibleImages}, 已加载图片: ${loadedImages}, 总图片: ${images.length}`
+                            });
+                            
+                        } catch (error) {
+                            log(`检查图片时出错: ${error.message}`);
+                            resolve({ success: false, details: `检查失败: ${error.message}` });
+                        }
+                    };
+                    
+                    // 等待页面完全加载后检查
+                    setTimeout(checkImages, 2000);
+                    
+                } catch (error) {
+                    resolve({ success: false, details: `无法访问测试窗口: ${error.message}` });
+                }
+            });
+        }
+
+        async function checkDownloadFunction(testWindow) {
+            return new Promise((resolve) => {
+                try {
+                    const checkDownload = () => {
+                        try {
+                            const doc = testWindow.document;
+                            const downloadButtons = doc.querySelectorAll('button, .download-btn, [class*="download"]');
+                            
+                            log(`发现 ${downloadButtons.length} 个可能的下载按钮`);
+                            
+                            let downloadButtonFound = false;
+                            let downloadButtonClickable = false;
+                            
+                            downloadButtons.forEach((btn, index) => {
+                                const text = btn.textContent || btn.innerText || '';
+                                const isDownloadBtn = text.includes('下载') || text.includes('保存') || btn.className.includes('download');
+                                
+                                if (isDownloadBtn) {
+                                    downloadButtonFound = true;
+                                    const isClickable = !btn.disabled && btn.style.display !== 'none';
+                                    if (isClickable) downloadButtonClickable = true;
+                                    
+                                    log(`下载按钮 ${index + 1}: 文本="${text}", 可点击=${isClickable}`);
+                                }
+                            });
+                            
+                            resolve({
+                                success: downloadButtonFound && downloadButtonClickable,
+                                details: `找到下载按钮: ${downloadButtonFound}, 可点击: ${downloadButtonClickable}`
+                            });
+                            
+                        } catch (error) {
+                            log(`检查下载功能时出错: ${error.message}`);
+                            resolve({ success: false, details: `检查失败: ${error.message}` });
+                        }
+                    };
+                    
+                    setTimeout(checkDownload, 2000);
+                    
+                } catch (error) {
+                    resolve({ success: false, details: `无法访问测试窗口: ${error.message}` });
+                }
+            });
+        }
+
+        async function checkChineseCharacters(testWindow) {
+            return new Promise((resolve) => {
+                try {
+                    const checkChinese = () => {
+                        try {
+                            const doc = testWindow.document;
+                            const textElements = doc.querySelectorAll('*');
+                            
+                            let chineseFound = false;
+                            let properDisplay = true;
+                            
+                            textElements.forEach(element => {
+                                const text = element.textContent || element.innerText || '';
+                                if (/[\u4e00-\u9fa5]/.test(text)) {
+                                    chineseFound = true;
+                                    // 检查是否有乱码（简单检查）
+                                    if (text.includes('�') || text.includes('???')) {
+                                        properDisplay = false;
+                                    }
+                                }
+                            });
+                            
+                            log(`中文字符检查: 发现中文=${chineseFound}, 正常显示=${properDisplay}`);
+                            
+                            resolve({
+                                success: chineseFound && properDisplay,
+                                details: `中文字符显示${properDisplay ? '正常' : '异常'}`
+                            });
+                            
+                        } catch (error) {
+                            log(`检查中文字符时出错: ${error.message}`);
+                            resolve({ success: false, details: `检查失败: ${error.message}` });
+                        }
+                    };
+                    
+                    setTimeout(checkChinese, 2000);
+                    
+                } catch (error) {
+                    resolve({ success: false, details: `无法访问测试窗口: ${error.message}` });
+                }
+            });
+        }
+
+        async function testImageDisplay() {
+            updateTestStatus('正在测试图片显示功能...', 'running');
+            
+            try {
+                const testWindow = await openTestPage(testData.singleImage, '图片显示测试');
+                const result = await checkImageDisplay(testWindow);
+                
+                addTestResult(
+                    '图片显示测试',
+                    result.success,
+                    result.success ? '图片正常显示' : '图片显示失败',
+                    result.details
+                );
+                
+                if (testWindow && !testWindow.closed) {
+                    testWindow.close();
+                }
+                
+                updateTestStatus(
+                    result.success ? '图片显示测试通过' : '图片显示测试失败',
+                    result.success ? 'pass' : 'fail'
+                );
+                
+            } catch (error) {
+                addTestResult('图片显示测试', false, '测试执行失败', error.message);
+                updateTestStatus('图片显示测试失败', 'fail');
+            }
+        }
+
+        async function testDownloadFunction() {
+            updateTestStatus('正在测试下载功能...', 'running');
+            
+            try {
+                const testWindow = await openTestPage(testData.singleImage, '下载功能测试');
+                const result = await checkDownloadFunction(testWindow);
+                
+                addTestResult(
+                    '下载功能测试',
+                    result.success,
+                    result.success ? '下载功能正常' : '下载功能异常',
+                    result.details
+                );
+                
+                if (testWindow && !testWindow.closed) {
+                    testWindow.close();
+                }
+                
+                updateTestStatus(
+                    result.success ? '下载功能测试通过' : '下载功能测试失败',
+                    result.success ? 'pass' : 'fail'
+                );
+                
+            } catch (error) {
+                addTestResult('下载功能测试', false, '测试执行失败', error.message);
+                updateTestStatus('下载功能测试失败', 'fail');
+            }
+        }
+
+        async function testChineseCharacters() {
+            updateTestStatus('正在测试中文字符显示...', 'running');
+            
+            try {
+                const testWindow = await openTestPage(testData.singleImage, '中文字符测试');
+                const result = await checkChineseCharacters(testWindow);
+                
+                addTestResult(
+                    '中文字符测试',
+                    result.success,
+                    result.success ? '中文字符显示正常' : '中文字符显示异常',
+                    result.details
+                );
+                
+                if (testWindow && !testWindow.closed) {
+                    testWindow.close();
+                }
+                
+                updateTestStatus(
+                    result.success ? '中文字符测试通过' : '中文字符测试失败',
+                    result.success ? 'pass' : 'fail'
+                );
+                
+            } catch (error) {
+                addTestResult('中文字符测试', false, '测试执行失败', error.message);
+                updateTestStatus('中文字符测试失败', 'fail');
+            }
+        }
+
+        async function runFullTest() {
+            updateTestStatus('正在运行完整测试套件...', 'running');
+            clearResults();
+            
+            log('开始完整自动化测试');
+            
+            // 依次运行所有测试
+            await testImageDisplay();
+            await new Promise(resolve => setTimeout(resolve, 1000)); // 等待1秒
+            
+            await testDownloadFunction();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            await testChineseCharacters();
+            
+            // 计算总体结果
+            const totalTests = testResults.length;
+            const passedTests = testResults.filter(r => r.passed).length;
+            const failedTests = totalTests - passedTests;
+            
+            log(`测试完成: 总计 ${totalTests} 项，通过 ${passedTests} 项，失败 ${failedTests} 项`);
+            
+            if (failedTests === 0) {
+                updateTestStatus(`✅ 所有测试通过！(${passedTests}/${totalTests})`, 'pass');
+            } else {
+                updateTestStatus(`❌ 部分测试失败 (${passedTests}/${totalTests})`, 'fail');
+            }
+        }
+
+        function clearResults() {
+            testResults = [];
+            consoleMessages = [];
+            updateTestResults();
+            updateConsoleLog();
+            updateTestStatus('准备开始测试...', 'running');
+        }
+
+        // 页面加载完成后自动运行测试
+        window.addEventListener('load', () => {
+            log('自动化测试页面已加载');
+            setTimeout(() => {
+                log('3秒后自动开始完整测试...');
+                setTimeout(runFullTest, 3000);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

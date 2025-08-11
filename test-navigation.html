@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导航测试</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1890ff;
+            margin-bottom: 15px;
+        }
+        
+        .test-btn {
+            background: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 30px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 10px 10px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .test-btn:hover {
+            background: #40a9ff;
+            transform: translateY(-1px);
+        }
+        
+        .test-btn.success {
+            background: #52c41a;
+        }
+        
+        .test-btn.success:hover {
+            background: #73d13d;
+        }
+        
+        .url-display {
+            background: #f5f5f5;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+            margin: 15px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .status {
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">🧪 导航和数据传递测试</div>
+        
+        <div class="test-section">
+            <div class="section-title">📊 测试数据生成</div>
+            <button class="test-btn success" onclick="generateSuccessData()">生成成功数据</button>
+            <button class="test-btn" onclick="generateMixedData()">生成混合数据</button>
+            <button class="test-btn" onclick="generateFailData()">生成失败数据</button>
+            
+            <div id="dataPreview" class="url-display" style="display: none;">
+                <div id="dataContent"></div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <div class="section-title">🔗 URL 生成和测试</div>
+            <button class="test-btn" onclick="generateUrl()">生成结果页面URL</button>
+            <button class="test-btn success" onclick="openResultPage()">打开结果页面</button>
+            
+            <div id="urlDisplay" class="url-display" style="display: none;"></div>
+            
+            <div id="testStatus" class="status info" style="display: none;">
+                准备测试...
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <div class="section-title">📱 手机端测试</div>
+            <div class="status info">
+                手机端访问地址：<br>
+                <strong>http://192.168.31.119:8080/</strong>
+            </div>
+            <button class="test-btn" onclick="copyMobileUrl()">复制手机地址</button>
+            <button class="test-btn success" onclick="openMobile()">在新窗口打开</button>
+        </div>
+        
+        <div class="test-section">
+            <div class="section-title">🔧 修复状态</div>
+            <div class="status success">
+                ✅ 数据结构已修复：添加了 data 字段<br>
+                ✅ 路由跳转已修复：使用 uni.navigateTo 替代 $router.push<br>
+                🔄 等待测试验证...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTestData = null;
+        
+        function generateSuccessData() {
+            currentTestData = [
+                {
+                    index: 0,
+                    original: {
+                        src: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=',
+                        width: 800,
+                        height: 600,
+                        sizeText: '120KB'
+                    },
+                    success: true,
+                    data: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=',
+                    processedImage: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=',
+                    message: '处理成功',
+                    width: 800,
+                    height: 600,
+                    algorithm: 'smart',
+                    processingTime: 1500
+                },
+                {
+                    index: 1,
+                    original: {
+                        src: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=',
+                        width: 1024,
+                        height: 768,
+                        sizeText: '200KB'
+                    },
+                    success: true,
+                    data: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=',
+                    processedImage: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=',
+                    message: '处理成功',
+                    width: 1024,
+                    height: 768,
+                    algorithm: 'smart',
+                    processingTime: 2000
+                }
+            ];
+            
+            showDataPreview('✅ 成功数据', '2张图片，全部成功，下载按钮应该显示');
+        }
+        
+        function generateMixedData() {
+            currentTestData = [
+                {
+                    index: 0,
+                    original: {
+                        src: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=',
+                        width: 800,
+                        height: 600
+                    },
+                    success: true,
+                    data: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=',
+                    message: '处理成功'
+                },
+                {
+                    index: 1,
+                    original: {
+                        src: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=',
+                        width: 1024,
+                        height: 768
+                    },
+                    success: false,
+                    message: '处理失败：图片格式不支持'
+                }
+            ];
+            
+            showDataPreview('🔄 混合数据', '2张图片，1成功1失败，下载按钮应该显示');
+        }
+        
+        function generateFailData() {
+            currentTestData = [
+                {
+                    index: 0,
+                    original: {
+                        src: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=',
+                        width: 800,
+                        height: 600
+                    },
+                    success: false,
+                    message: '处理失败：网络错误'
+                }
+            ];
+            
+            showDataPreview('❌ 失败数据', '1张图片，全部失败，下载按钮应该隐藏');
+        }
+        
+        function showDataPreview(title, description) {
+            const preview = document.getElementById('dataPreview');
+            const content = document.getElementById('dataContent');
+            
+            const successCount = currentTestData.filter(r => r.success).length;
+            const totalCount = currentTestData.length;
+            
+            content.innerHTML = `
+                <strong>${title}</strong><br>
+                ${description}<br><br>
+                <strong>统计：</strong><br>
+                总图片：${totalCount}<br>
+                成功：${successCount}<br>
+                失败：${totalCount - successCount}<br><br>
+                <strong>数据结构：</strong><br>
+                ${JSON.stringify(currentTestData, null, 2)}
+            `;
+            
+            preview.style.display = 'block';
+        }
+        
+        function generateUrl() {
+            if (!currentTestData) {
+                alert('请先生成测试数据！');
+                return;
+            }
+            
+            const resultsParam = encodeURIComponent(JSON.stringify(currentTestData));
+            const url = `http://192.168.31.119:8080/#/pages/result/result?results=${resultsParam}`;
+            
+            document.getElementById('urlDisplay').textContent = url;
+            document.getElementById('urlDisplay').style.display = 'block';
+            
+            const status = document.getElementById('testStatus');
+            status.textContent = '✅ URL已生成，点击"打开结果页面"测试';
+            status.className = 'status success';
+            status.style.display = 'block';
+        }
+        
+        function openResultPage() {
+            const urlDisplay = document.getElementById('urlDisplay');
+            if (urlDisplay.style.display === 'none') {
+                alert('请先生成URL！');
+                return;
+            }
+            
+            const url = urlDisplay.textContent;
+            window.open(url, '_blank');
+        }
+        
+        function copyMobileUrl() {
+            const url = 'http://192.168.31.119:8080/';
+            navigator.clipboard.writeText(url).then(() => {
+                alert('手机地址已复制到剪贴板！');
+            });
+        }
+        
+        function openMobile() {
+            window.open('http://192.168.31.119:8080/', '_blank');
+        }
+        
+        // 页面加载时自动生成成功数据
+        window.onload = function() {
+            generateSuccessData();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "name": "remove-watermark-app",
+  "version": "1.0.0",
+  "description": "跨平台去水印应用",
+  "main": "main.js",
+  "scripts": {
+    "serve": "npm run dev:h5",
+    "build": "npm run build:h5",
+    "dev:h5": "vite --host 0.0.0.0 --port 8080",
+    "build:h5": "vite build",
+    "preview": "vite preview",
+    "dev:mp-weixin": "echo '请使用 HBuilderX 或安装 uni-app CLI 来构建微信小程序'",
+    "build:mp-weixin": "echo '请使用 HBuilderX 或安装 uni-app CLI 来构建微信小程序'",
+    "dev:app": "echo '请使用 HBuilderX 或安装 uni-app CLI 来构建 APP'",
+    "build:app": "echo '请使用 HBuilderX 或安装 uni-app CLI 来构建 APP'",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:once": "vitest run --reporter=verbose",
+    "deploy": "npm run build:h5 && gh-pages -d dist",
+    "deploy:github": "NODE_ENV=production npm run build:h5 && touch dist/.nojekyll"
+  },
+  "dependencies": {
+    "vue": "^3.3.0",
+    "vue-router": "^4.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^4.2.0",
+    "@vitest/ui": "^0.34.7",
+    "jsdom": "^22.1.0",
+    "vite": "^4.3.0",
+    "vitest": "^0.34.6"
+  },
+  "keywords": [
+    "去水印",
+    "跨平台",
+    "图片处理",
+    "web应用"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
